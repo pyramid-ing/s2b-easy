@@ -1,16 +1,16 @@
 {
-  "name": "s2b-uploader",
-  "version": "2.8.1",
+  "name": "s2b-easy",
+  "version": "1.0.0",
   "description": "",
   "main": "dist/electron/main.js",
   "build": {
-    "productName": "s2b-uploader",
-    "appId": "s2b-uploader",
+    "productName": "s2b-easy",
+    "appId": "s2b-easy",
     "publish": [
       {
         "provider": "github",
         "owner": "pyramid-ing",
-        "repo": "s2b-uploader",
+        "repo": "s2b-easy",
         "releaseType": "release"
       }
     ],

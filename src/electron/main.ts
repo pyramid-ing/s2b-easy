@@ -529,7 +529,7 @@ const store = new Store<StoreSchema>({
     products: [],
   },
   // 중요한 데이터는 암호화
-  encryptionKey: 's2b-uploader-secret-key',
+  encryptionKey: 's2b-easy-secret-key',
 })
 
 let mainWindow: BrowserWindow | null = null

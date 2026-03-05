@@ -121,11 +121,11 @@ const Sourcing: React.FC = () => {
   const getLogColor = (level: string) => {
     switch (level) {
       case 'info':
-        return '#00FF00' // 초록
+        return '#4284d6' // 브랜드 블루
       case 'warning':
-        return '#FFA500' // 주황
+        return '#faad14' // 주황
       case 'error':
-        return '#FF0000' // 빨강
+        return '#ff4d4f' // 빨강
       default:
         return '#FFFFFF' // 기본 흰색
     }
@@ -177,7 +177,7 @@ const Sourcing: React.FC = () => {
   const columns: ColumnsType<SourcingItem> = useMemo(
     () => [
       {
-        title: '상품 정보',
+        title: <span style={{ fontSize: '18px' }}>상품 정보</span>,
         key: 'productInfo',
         render: (_, record) => {
           const info = record.additionalInfo || {}
@@ -270,7 +270,7 @@ const Sourcing: React.FC = () => {
         },
       },
       {
-        title: '금액',
+        title: <span style={{ fontSize: '18px' }}>금액</span>,
         dataIndex: 'price',
         key: 'price',
         width: 140,
@@ -282,7 +282,7 @@ const Sourcing: React.FC = () => {
         },
       },
       {
-        title: '상태',
+        title: <span style={{ fontSize: '18px' }}>상태</span>,
         key: 'status',
         width: 160,
         align: 'center',
@@ -322,7 +322,7 @@ const Sourcing: React.FC = () => {
         },
       },
       {
-        title: '관리',
+        title: <span style={{ fontSize: '18px' }}>관리</span>,
         key: 'action',
         width: 240,
         align: 'center',
@@ -340,14 +340,14 @@ const Sourcing: React.FC = () => {
                   alignItems: 'center',
                   justifyContent: 'center',
                   borderRadius: 10,
-                  border: '1px solid #1890ff',
-                  color: '#1890ff',
+                  border: '1px solid #4284d6',
+                  color: '#4284d6',
                   padding: 0,
                 }}
               >
                 <CloudDownloadOutlined style={{ fontSize: 24 }} />
               </Button>
-              <span style={{ fontSize: 12, fontWeight: 700, color: '#1890ff', marginTop: 4 }}>재수집</span>
+              <span style={{ fontSize: 13, fontWeight: 800, color: '#4284d6', marginTop: 4 }}>재수집</span>
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
@@ -750,8 +750,8 @@ const Sourcing: React.FC = () => {
             key: 'video',
             label: (
               <Space>
-                <InfoCircleOutlined style={{ color: '#1890ff' }} />
-                <span style={{ fontWeight: 600 }}>초보자 가이드: 소싱 방법 알아보기</span>
+                <FileSearchOutlined style={{ color: '#4284d6' }} />
+                <span style={{ fontWeight: 800, fontSize: 18 }}>초보자 가이드: 소싱 방법 알아보기</span>
               </Space>
             ),
             children: (
@@ -786,8 +786,8 @@ const Sourcing: React.FC = () => {
         style={{ borderRadius: 16, boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}
         title={
           <Space>
-            <SearchOutlined style={{ color: '#1890ff', fontSize: 24 }} />
-            <span style={{ fontSize: 22, fontWeight: 700 }}>상품 소싱 검색</span>
+            <SearchOutlined style={{ color: '#4284d6', fontSize: 26 }} />
+            <span style={{ fontSize: 24, fontWeight: 900 }}>상품 소싱 검색</span>
           </Space>
         }
         extra={
@@ -846,7 +846,7 @@ const Sourcing: React.FC = () => {
               icon={<GlobalOutlined />}
               onClick={handleOpenVendorSite}
               loading={loading}
-              style={{ borderRadius: 10, fontWeight: 700, background: '#1890ff', height: 48, fontSize: 16 }}
+              style={{ borderRadius: 12, fontWeight: 800, background: '#4284d6', height: 56, fontSize: 18 }}
             >
               해당 사이트 열기
             </Button>
@@ -870,9 +870,9 @@ const Sourcing: React.FC = () => {
                 border: '1px solid #e6f7ff',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 20 }}>
-                <FileSearchOutlined style={{ color: '#1890ff', fontSize: 18 }} />
-                <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: '#003a8c' }}>학교장터 정밀 필터 검색</h3>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20 }}>
+                <FileSearchOutlined style={{ color: '#4284d6', fontSize: 20 }} />
+                <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#4284d6' }}>학교장터 정밀 필터 검색</h3>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>

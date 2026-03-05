@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Alert, Button, Card, Space, Table, Select, Tag, Popconfirm } from 'antd'
+import { Alert, Button, Card, Space, Table, Select, Tag, Popconfirm, Typography, ConfigProvider } from 'antd'
 import {
   StopOutlined,
   EditOutlined,
@@ -18,6 +18,8 @@ import { useLog } from '../hooks/useLog'
 import { useRegister } from '../hooks/useRegister'
 import { Product } from '../stores/registerStore'
 import EditProductModal from '../components/EditProductModal'
+
+const { Title, Text, Link } = Typography
 
 const Register: React.FC = () => {
   const { logs, progress, clearLogs } = useLog()
@@ -70,21 +72,22 @@ const Register: React.FC = () => {
 
   const columns: ColumnsType<Product> = [
     {
-      title: '상품 정보',
+      title: <span style={{ fontSize: '18px' }}>상품 정보</span>,
       key: 'productInfo',
       render: (_, record) => {
         const thumbnail = record.image1 || record.listThumbnail
         return (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 20, padding: '10px 0' }}>
             <div
               style={{
-                width: 64,
-                height: 64,
-                borderRadius: 8,
+                width: 80,
+                height: 80,
+                borderRadius: 12,
                 overflow: 'hidden',
-                border: '1px solid #e0e0e0',
-                backgroundColor: '#f9f9f9',
+                border: '2px solid #f0f2f5',
+                backgroundColor: '#fff',
                 flexShrink: 0,
+                boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
               }}
             >
               {thumbnail ? (
@@ -101,30 +104,31 @@ const Register: React.FC = () => {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    color: '#999',
-                    fontSize: 12,
-                    fontWeight: 500,
+                    color: '#bfbfbf',
+                    fontSize: 14,
+                    fontWeight: 700,
                   }}
                 >
-                  No Img
+                  이미지 없음
                 </div>
               )}
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div
                 style={{
-                  fontWeight: 700,
-                  fontSize: 16,
-                  color: '#111',
+                  fontWeight: 800,
+                  fontSize: '18px',
+                  color: '#262626',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
                   whiteSpace: 'nowrap',
+                  marginBottom: 6,
                 }}
                 title={record.name}
               >
                 {record.name}
               </div>
-              <div style={{ fontSize: 14, color: '#666', marginTop: 4 }}>
+              <div style={{ fontSize: '15px', color: '#8c8c8c' }}>
                 {record.modelName || '모델명 없음'} | {record.spec || '규격 없음'}
               </div>
             </div>
@@ -133,39 +137,39 @@ const Register: React.FC = () => {
       },
     },
     {
-      title: '카테고리',
+      title: <span style={{ fontSize: '18px' }}>카테고리</span>,
       key: 'category',
-      width: 220,
+      width: 250,
       render: (_, record) => {
         const cats = [record.category1, record.category2, record.category3].filter(Boolean)
         return (
-          <div style={{ fontSize: 14, color: '#555' }}>
+          <div style={{ fontSize: '16px', color: '#595959', fontWeight: 500 }}>
             {cats.length > 0 ? (
               cats.map((c, i) => (
                 <span key={i}>
                   {c}
-                  {i < cats.length - 1 && <span style={{ margin: '0 4px', color: '#ccc' }}>&gt;</span>}
+                  {i < cats.length - 1 && <span style={{ margin: '0 6px', color: '#d9d9d9' }}>&gt;</span>}
                 </span>
               ))
             ) : (
-              <span style={{ color: '#ccc' }}>미설정</span>
+              <span style={{ color: '#d9d9d9' }}>미설정</span>
             )}
           </div>
         )
       },
     },
     {
-      title: '가격',
+      title: <span style={{ fontSize: '18px' }}>가격</span>,
       key: 'price',
-      width: 140,
+      width: 160,
       align: 'right',
       render: (_, record) => {
         const price = record.price || 0
-        return <div style={{ fontWeight: 700, color: '#111', fontSize: 16 }}>{price.toLocaleString()}원</div>
+        return <div style={{ fontWeight: 800, color: '#4284d6', fontSize: '20px' }}>{price.toLocaleString()}원</div>
       },
     },
     {
-      title: '등록결과',
+      title: <span style={{ fontSize: '18px' }}>결과</span>,
       dataIndex: 'result',
       key: 'result',
       width: 140,
@@ -173,7 +177,11 @@ const Register: React.FC = () => {
       render: (value?: string) => {
         if (!value)
           return (
-            <Tag icon={<SyncOutlined spin={false} />} style={{ borderRadius: 16, padding: '4px 12px', fontSize: 14 }}>
+            <Tag
+              color="default"
+              icon={<SyncOutlined spin={false} />}
+              style={{ borderRadius: 20, padding: '6px 16px', fontSize: 15, border: 'none' }}
+            >
               대기
             </Tag>
           )
@@ -182,7 +190,7 @@ const Register: React.FC = () => {
             <Tag
               color="success"
               icon={<CheckCircleOutlined />}
-              style={{ borderRadius: 16, padding: '4px 12px', fontSize: 14, fontWeight: 600 }}
+              style={{ borderRadius: 20, padding: '6px 16px', fontSize: 15, fontWeight: 800, border: 'none' }}
             >
               성공
             </Tag>
@@ -191,7 +199,7 @@ const Register: React.FC = () => {
           <Tag
             color="error"
             icon={<InfoCircleOutlined />}
-            style={{ borderRadius: 16, padding: '4px 12px', fontSize: 14, fontWeight: 600 }}
+            style={{ borderRadius: 20, padding: '6px 16px', fontSize: 15, fontWeight: 800, border: 'none' }}
             title={value}
           >
             실패
@@ -200,20 +208,20 @@ const Register: React.FC = () => {
       },
     },
     {
-      title: '관리',
+      title: <span style={{ fontSize: '18px' }}>관리</span>,
       key: 'action',
-      width: 160,
+      width: 180,
       align: 'center',
       render: (_, record) => (
-        <Space size={8}>
+        <Space size={12}>
           <Button
-            size="middle"
+            size="large"
             icon={<EditOutlined />}
             onClick={() => {
               setEditingProduct(record)
               setIsEditModalVisible(true)
             }}
-            style={{ fontSize: 14, fontWeight: 600 }}
+            style={{ fontSize: 16, fontWeight: 700, borderRadius: 10 }}
           >
             수정
           </Button>
@@ -226,7 +234,12 @@ const Register: React.FC = () => {
             okButtonProps={{ danger: true, size: 'large' }}
             cancelButtonProps={{ size: 'large' }}
           >
-            <Button size="middle" danger icon={<DeleteOutlined />} style={{ fontSize: 14, fontWeight: 600 }}>
+            <Button
+              size="large"
+              danger
+              icon={<DeleteOutlined />}
+              style={{ fontSize: 16, fontWeight: 700, borderRadius: 10 }}
+            >
               삭제
             </Button>
           </Popconfirm>
@@ -239,57 +252,79 @@ const Register: React.FC = () => {
   const totalCount = products.length
 
   return (
-    <>
-      {permission.hasPermission === false && (
-        <Alert
-          message="계정 인증 실패"
-          description={
-            <>
-              현재 계정으로는 상품 등록이 불가능합니다. 관리자에게 문의하세요.
-              {permission.accountInfo?.periodEnd && (
-                <div style={{ marginTop: '8px', fontSize: '14px' }}>
-                  계정 만료일: {new Date(permission.accountInfo.periodEnd).toLocaleDateString('ko-KR')}
-                </div>
-              )}
-            </>
-          }
-          type="error"
-          showIcon
-          style={{ marginBottom: '20px' }}
-        />
-      )}
+    <ConfigProvider
+      theme={{
+        token: {
+          colorPrimary: '#4284d6',
+          borderRadius: 12,
+        },
+      }}
+    >
+      <div style={{ maxWidth: 1400, margin: '0 auto' }}>
+        {permission.hasPermission === false && (
+          <Alert
+            message={<span style={{ fontSize: '18px', fontWeight: 800 }}>계정 인증 실패</span>}
+            description={
+              <div style={{ fontSize: '16px', marginTop: 8 }}>
+                현재 계정으로는 상품 등록이 불가능합니다. 관리자에게 문의하세요.
+                {permission.accountInfo?.periodEnd && (
+                  <div style={{ marginTop: '12px', fontWeight: 700, color: '#ff4d4f' }}>
+                    계정 만료일: {new Date(permission.accountInfo.periodEnd).toLocaleDateString('ko-KR')}
+                  </div>
+                )}
+              </div>
+            }
+            type="error"
+            showIcon
+            style={{ marginBottom: '32px', borderRadius: 16, padding: '20px' }}
+          />
+        )}
 
-      <div style={{ maxWidth: 1400, margin: '0 auto', padding: '32px 0' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
-          <h1 style={{ fontSize: 32, fontWeight: 700, margin: 0, color: '#111' }}>상품 등록 관리</h1>
-          <Space size={16}>
-            <div style={{ textAlign: 'right' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 32 }}>
+          <div>
+            <Title level={1} style={{ fontSize: 36, fontWeight: 900, margin: 0, color: '#262626' }}>
+              상품 등록 관리
+            </Title>
+            <Text style={{ fontSize: 18, color: '#8c8c8c', marginTop: 8, display: 'block' }}>
+              가지고 계신 상품을 학교장터에 쉽고 빠르게 등록하세요.
+            </Text>
+          </div>
+          <Space size={24}>
+            <div
+              style={{
+                textAlign: 'right',
+                background: '#f5f5f5',
+                padding: '16px 24px',
+                borderRadius: 16,
+                border: '1px solid #e8e8e8',
+              }}
+            >
               <div
                 style={{
-                  fontSize: 15,
-                  color: '#666',
+                  fontSize: 16,
+                  color: '#595959',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'flex-end',
-                  gap: 8,
+                  gap: 10,
+                  marginBottom: 8,
                 }}
               >
-                <GlobalOutlined /> 현재 방화벽 우회 IP:{' '}
-                <span style={{ color: '#111', fontWeight: 600 }}>{currentPublicIp || '-'}</span>
+                <GlobalOutlined style={{ color: '#4284d6' }} /> 현재 IP:
+                <span style={{ color: '#262626', fontWeight: 800 }}>{currentPublicIp || '-'}</span>
               </div>
               <div
                 style={{
-                  fontSize: 15,
-                  color: '#666',
+                  fontSize: 16,
+                  color: '#595959',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'flex-end',
-                  gap: 8,
-                  marginTop: 6,
+                  gap: 10,
                 }}
               >
-                <UserOutlined /> 최근 등록 IP:{' '}
-                <span style={{ color: '#111', fontWeight: 600 }}>{selectedAccount?.lastRegisteredIp || '-'}</span>
+                <UserOutlined style={{ color: '#4284d6' }} /> 최근 등록 IP:
+                <span style={{ color: '#262626', fontWeight: 800 }}>{selectedAccount?.lastRegisteredIp || '-'}</span>
               </div>
             </div>
           </Space>
@@ -298,11 +333,11 @@ const Register: React.FC = () => {
         <Card
           bordered={false}
           style={{
-            boxShadow: '0 4px 12px rgba(0,0,0,0.05)',
-            borderRadius: 16,
-            marginBottom: 24,
+            boxShadow: '0 8px 24px rgba(66, 132, 214, 0.08)',
+            borderRadius: 20,
+            marginBottom: 32,
             opacity: permission.hasPermission === false ? 0.6 : 1,
-            padding: '8px 16px',
+            padding: '16px',
           }}
         >
           {/* 상단 액션 행: 계정 선택 및 최종 등록 버튼 */}
@@ -311,28 +346,29 @@ const Register: React.FC = () => {
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              marginBottom: 32,
-              gap: 16,
+              marginBottom: 40,
+              gap: 24,
               flexWrap: 'wrap',
             }}
           >
-            <Space size={12} align="center">
+            <Space size={20} align="center">
               <div
                 style={{
-                  background: '#f5f5f5',
-                  padding: '8px 16px',
-                  borderRadius: 12,
+                  background: '#fff',
+                  padding: '12px 20px',
+                  borderRadius: 16,
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 8,
-                  border: '1px solid #e8e8e8',
+                  gap: 12,
+                  border: '2px solid #4284d6',
+                  minWidth: 350,
                 }}
               >
-                <UserOutlined style={{ color: '#888', fontSize: 18 }} />
+                <UserOutlined style={{ color: '#4284d6', fontSize: 22 }} />
                 <Select
                   variant="borderless"
-                  style={{ width: 280, fontWeight: 600, fontSize: 16 }}
-                  placeholder="작업할 사업자(계정)를 선택하세요"
+                  style={{ width: '100%', fontWeight: 800, fontSize: '18px' }}
+                  placeholder="작업할 사업자(계정) 선택"
                   value={settings.selectedAccountId}
                   options={settings.accounts.map((account, index) => ({
                     label: account.name?.trim() || account.loginId || `계정 ${index + 1}`,
@@ -343,55 +379,55 @@ const Register: React.FC = () => {
                 />
               </div>
               <Tag
-                color={selectedCount > 0 ? 'blue' : 'default'}
                 style={{
-                  borderRadius: 16,
-                  padding: '8px 16px',
-                  fontSize: 15,
-                  fontWeight: 600,
+                  borderRadius: 12,
+                  padding: '12px 24px',
+                  fontSize: 18,
+                  fontWeight: 800,
                   margin: 0,
                   border: 'none',
-                  backgroundColor: selectedCount > 0 ? '#e6f4ff' : '#f5f5f5',
-                  color: selectedCount > 0 ? '#0958d9' : '#8c8c8c',
+                  backgroundColor: selectedCount > 0 ? '#4284d6' : '#f0f2f5',
+                  color: selectedCount > 0 ? '#fff' : '#8c8c8c',
+                  boxShadow: selectedCount > 0 ? '0 4px 10px rgba(66, 132, 214, 0.3)' : 'none',
                 }}
               >
                 선택 {selectedCount.toLocaleString()}개 / 전체 {totalCount.toLocaleString()}개
               </Tag>
             </Space>
 
-            <div style={{ display: 'flex', gap: 12 }}>
+            <div style={{ display: 'flex', gap: 16 }}>
               <Button
                 size="large"
                 type="primary"
-                icon={<CheckCircleOutlined style={{ fontSize: 24 }} />}
+                icon={<CheckCircleOutlined style={{ fontSize: 28 }} />}
                 onClick={registerProducts}
                 loading={settings.loading}
                 disabled={
                   selectedKeys.length === 0 || permission.hasPermission === false || !settings.selectedAccountId
                 }
                 style={{
-                  borderRadius: 14,
+                  borderRadius: 16,
                   fontWeight: 900,
-                  padding: '0 48px',
-                  height: 64,
-                  fontSize: 22,
-                  background: '#52c41a',
-                  borderColor: '#52c41a',
-                  boxShadow: '0 6px 16px rgba(82, 196, 26, 0.35)',
+                  padding: '0 60px',
+                  height: 80,
+                  fontSize: 26,
+                  background: '#4284d6',
+                  borderColor: '#4284d6',
+                  boxShadow: '0 10px 25px rgba(66, 132, 214, 0.4)',
                 }}
               >
-                학교장터에 등록 시작
+                학교장터 등록 시작
               </Button>
               <Button
                 size="large"
                 type="primary"
                 danger
-                icon={<StopOutlined />}
+                icon={<StopOutlined style={{ fontSize: 24 }} />}
                 onClick={cancelRegistration}
                 disabled={!settings.loading}
-                style={{ borderRadius: 14, fontWeight: 700, height: 64, fontSize: 18, minWidth: 120 }}
+                style={{ borderRadius: 16, fontWeight: 800, height: 80, fontSize: 20, minWidth: 140 }}
               >
-                중단
+                중단하기
               </Button>
             </div>
           </div>
@@ -399,32 +435,32 @@ const Register: React.FC = () => {
           {/* 중간 도구함: 엑셀 편의 도구 (선택 사항) */}
           <div
             style={{
-              background: '#f9fafb',
-              padding: '24px',
-              borderRadius: 20,
-              border: '1px solid #eee',
-              marginBottom: 32,
+              background: '#f8fbff',
+              padding: '32px',
+              borderRadius: 24,
+              border: '2px dashed #4284d6',
+              marginBottom: 40,
             }}
           >
             <div
               style={{
-                fontSize: 16,
-                color: '#555',
-                fontWeight: 700,
-                marginBottom: 16,
+                fontSize: 20,
+                color: '#262626',
+                fontWeight: 900,
+                marginBottom: 24,
                 display: 'flex',
                 alignItems: 'center',
-                gap: 8,
+                gap: 12,
               }}
             >
-              <FileExcelOutlined style={{ color: '#1d6f42' }} /> 📊 대량 등록/수정용 엑셀 도구 (선택 사항)
+              <FileExcelOutlined style={{ color: '#1d6f42', fontSize: 24 }} /> 대량 등록/수정용 엑셀 보조 도구
             </div>
 
-            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <Button
                   size="large"
-                  icon={<UploadOutlined />}
+                  icon={<UploadOutlined style={{ fontSize: 20 }} />}
                   onClick={async () => {
                     const filePath = await ipcRenderer.invoke('select-excel')
                     if (filePath) {
@@ -433,23 +469,27 @@ const Register: React.FC = () => {
                   }}
                   loading={settings.loading}
                   style={{
-                    borderRadius: 12,
-                    fontWeight: 600,
-                    height: 52,
-                    fontSize: 16,
-                    minWidth: 200,
+                    borderRadius: 14,
+                    fontWeight: 800,
+                    height: 64,
+                    fontSize: 18,
+                    minWidth: 240,
                     backgroundColor: '#fff',
+                    borderColor: '#4284d6',
+                    color: '#4284d6',
                   }}
                 >
-                  작성한 엑셀 파일 올리기
+                  엑셀 파일로 상품 올리기
                 </Button>
-                <span style={{ fontSize: 12, color: '#999', textAlign: 'center' }}>목록에 일괄 추가</span>
+                <span style={{ fontSize: 15, color: '#8c8c8c', textAlign: 'center', fontWeight: 600 }}>
+                  목록에 일괄 추가
+                </span>
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <Button
                   size="large"
-                  icon={<EditOutlined />}
+                  icon={<EditOutlined style={{ fontSize: 20 }} />}
                   onClick={async () => {
                     const filePath = await ipcRenderer.invoke('select-excel')
                     if (filePath) {
@@ -457,35 +497,47 @@ const Register: React.FC = () => {
                     }
                   }}
                   loading={settings.loading}
-                  style={{ borderRadius: 12, fontWeight: 600, height: 52, fontSize: 16, minWidth: 200 }}
+                  style={{
+                    borderRadius: 14,
+                    fontWeight: 800,
+                    height: 64,
+                    fontSize: 18,
+                    minWidth: 240,
+                    backgroundColor: '#fff',
+                  }}
                 >
-                  기존 상품 정보 수정하기
+                  엑셀로 정보 수정하기
                 </Button>
-                <span style={{ fontSize: 12, color: '#999', textAlign: 'center' }}>엑셀로 내용 수정</span>
+                <span style={{ fontSize: 15, color: '#8c8c8c', textAlign: 'center', fontWeight: 600 }}>
+                  엑셀 내용으로 상품 업데이트
+                </span>
               </div>
 
-              <div style={{ width: 1, height: 40, background: '#e5e7eb', margin: '0 8px', alignSelf: 'flex-start' }} />
+              <div style={{ width: 2, height: 64, background: '#e8e8e8', margin: '0 10px' }} />
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <Button
                   size="large"
-                  icon={<DownloadOutlined />}
+                  icon={<DownloadOutlined style={{ fontSize: 20 }} />}
                   onClick={downloadExcelData}
                   loading={settings.loading}
                   disabled={totalCount === 0}
                   style={{
-                    borderRadius: 12,
-                    fontWeight: 700,
-                    height: 52,
-                    fontSize: 16,
-                    minWidth: 220,
-                    borderColor: selectedCount > 0 ? '#1890ff' : '#d9d9d9',
-                    color: selectedCount > 0 ? '#1890ff' : 'rgba(0, 0, 0, 0.88)',
+                    borderRadius: 14,
+                    fontWeight: 800,
+                    height: 64,
+                    fontSize: 18,
+                    minWidth: 280,
+                    backgroundColor: selectedCount > 0 ? '#f0f7ff' : '#fff',
+                    borderColor: selectedCount > 0 ? '#4284d6' : '#d9d9d9',
+                    color: selectedCount > 0 ? '#4284d6' : '#595959',
                   }}
                 >
-                  {selectedCount > 0 ? `선택한 ${selectedCount}개 다운로드` : '전체 리스트 다운로드'}
+                  {selectedCount > 0 ? `선택한 ${selectedKeys.length}개 엑셀 저장` : '전체 품목 엑셀 저장'}
                 </Button>
-                <span style={{ fontSize: 12, color: '#999', textAlign: 'center' }}>엑셀 파일로 저장</span>
+                <span style={{ fontSize: 15, color: '#8c8c8c', textAlign: 'center', fontWeight: 600 }}>
+                  현재 내용을 파일로 보관
+                </span>
               </div>
             </div>
           </div>
@@ -495,36 +547,39 @@ const Register: React.FC = () => {
               display: 'flex',
               justifyContent: 'flex-end',
               alignItems: 'center',
-              marginBottom: 12,
-              padding: '0 4px',
+              marginBottom: 20,
+              padding: '0 8px',
             }}
           >
             <Popconfirm
-              title="선택 상품 삭제"
-              description={`선택된 ${selectedCount}개의 상품을 정말로 삭제하시겠습니까?`}
+              title={<span style={{ fontSize: '18px', fontWeight: 800 }}>선택 상품 삭제</span>}
+              description={
+                <span style={{ fontSize: '16px' }}>
+                  선택된 {selectedCount}개의 상품을 목록에서 정말 삭제하시겠습니까?
+                </span>
+              }
               onConfirm={() => removeProducts(selectedKeys)}
               okText="예, 삭제합니다"
               cancelText="아니오"
-              okButtonProps={{ danger: true, size: 'large' }}
-              cancelButtonProps={{ size: 'large' }}
+              okButtonProps={{ danger: true, size: 'large', style: { borderRadius: 8, fontWeight: 700 } }}
+              cancelButtonProps={{ size: 'large', style: { borderRadius: 8 } }}
               disabled={selectedCount === 0 || settings.loading}
             >
               <Button
                 size="large"
                 danger
-                type="primary"
-                ghost
+                type="text"
                 icon={<DeleteOutlined />}
                 disabled={selectedCount === 0 || settings.loading}
                 style={{
-                  fontWeight: 700,
-                  fontSize: 16,
-                  height: 48,
-                  borderRadius: 10,
+                  fontWeight: 800,
+                  fontSize: 18,
+                  height: 54,
                   padding: '0 24px',
+                  color: selectedCount > 0 ? '#ff4d4f' : '#bfbfbf',
                 }}
               >
-                선택한 항목({selectedCount}) 삭제하기
+                선택 항목({selectedCount || 0}) 전체 삭제
               </Button>
             </Popconfirm>
           </div>
@@ -547,136 +602,159 @@ const Register: React.FC = () => {
               showSizeChanger: true,
               pageSizeOptions: [10, 20, 50, 100, 200, 500],
               position: ['bottomCenter'],
-              style: { marginTop: 24 },
+              style: { marginTop: 40 },
             }}
-            style={{ marginTop: 8 }}
             className="premium-table"
           />
         </Card>
-      </div>
 
-      <EditProductModal
-        visible={isEditModalVisible}
-        product={editingProduct}
-        onSave={(id, updatedData) => updateProduct(id, updatedData)}
-        onCancel={() => {
-          setIsEditModalVisible(false)
-          setEditingProduct(null)
-        }}
-      />
+        <EditProductModal
+          visible={isEditModalVisible}
+          product={editingProduct}
+          onSave={(id, updatedData) => updateProduct(id, updatedData)}
+          onCancel={() => {
+            setIsEditModalVisible(false)
+            setEditingProduct(null)
+          }}
+        />
 
-      <Card
-        title={
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div
-              style={{
-                width: 14,
-                height: 14,
-                borderRadius: '50%',
-                backgroundColor: settings.loading ? '#52c41a' : '#bfbfbf',
-                animation: settings.loading ? 'pulse 2s infinite' : 'none',
-              }}
-            />
-            <span style={{ fontSize: 20, fontWeight: 700 }}>실시간 작업 현황 (로그)</span>
-          </div>
-        }
-        bordered={false}
-        extra={
-          <Button onClick={clearLogs} size="small" type="link">
-            로그 초기화
-          </Button>
-        }
-        style={{
-          boxShadow: '0 4px 12px rgba(0,0,0,0.05)',
-          borderRadius: 16,
-          marginTop: 24,
-          maxWidth: 1400,
-          margin: '24px auto 48px auto',
-        }}
-      >
-        <div
-          ref={terminalRef}
+        <Card
+          title={
+            <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '10px 0' }}>
+              <div
+                style={{
+                  width: 18,
+                  height: 18,
+                  borderRadius: '50%',
+                  backgroundColor: settings.loading ? '#52c41a' : '#bfbfbf',
+                  animation: settings.loading ? 'pulse 2s infinite' : 'none',
+                  boxShadow: settings.loading ? '0 0 10px rgba(82, 196, 26, 0.5)' : 'none',
+                }}
+              />
+              <span style={{ fontSize: 24, fontWeight: 900, color: '#262626' }}>실시간 작업 진행 현황</span>
+            </div>
+          }
+          bordered={false}
+          extra={
+            <Button onClick={clearLogs} size="large" type="link" style={{ fontWeight: 800, fontSize: 16 }}>
+              진행 기록 지우기
+            </Button>
+          }
           style={{
-            backgroundColor: '#1e1e1e',
-            color: '#d4d4d4',
-            height: '280px',
-            overflowY: 'auto',
-            padding: '20px',
-            fontFamily: 'Menlo, Monaco, Consolas, "Courier New", monospace',
-            borderRadius: '12px',
-            fontSize: 15,
-            lineHeight: 1.8,
-            boxShadow: 'inset 0 2px 8px rgba(0,0,0,0.2)',
+            boxShadow: '0 8px 24px rgba(0,0,0,0.05)',
+            borderRadius: 24,
+            marginTop: 40,
+            marginBottom: 60,
+            overflow: 'hidden',
           }}
         >
-          {logs.length === 0 ? (
-            <div style={{ color: '#888', fontStyle: 'italic' }}>작업을 시작하면 이 곳에 처리 결과가 표시됩니다.</div>
-          ) : (
-            logs.map((log, index) => (
+          <div
+            ref={terminalRef}
+            style={{
+              backgroundColor: '#141414',
+              color: '#fff',
+              height: '350px',
+              overflowY: 'auto',
+              padding: '24px',
+              fontFamily:
+                'Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+              borderRadius: '16px',
+              fontSize: 17,
+              lineHeight: 2.0,
+              boxShadow: 'inset 0 4px 12px rgba(0,0,0,0.3)',
+            }}
+          >
+            {logs.length === 0 ? (
               <div
-                key={index}
-                style={{
-                  padding: '2px 0',
-                  borderBottom: '1px solid rgba(255,255,255,0.05)',
-                  display: 'flex',
-                  gap: 8,
-                }}
+                style={{ color: '#595959', fontStyle: 'italic', textAlign: 'center', marginTop: '130px', fontSize: 20 }}
               >
-                <span style={{ color: '#569cd6', flexShrink: 0 }}>[{new Date().toLocaleTimeString()}]</span>
-                <span
+                작업 등록 대기 중입니다. 상단 버튼을 눌러 작업을 시작해 주세요.
+              </div>
+            ) : (
+              logs.map((log, index) => (
+                <div
+                  key={index}
                   style={{
-                    color: log.level === 'error' ? '#f44747' : log.level === 'warning' ? '#dcdcaa' : '#b5cea8',
-                    wordBreak: 'break-all',
+                    padding: '6px 0',
+                    borderBottom: '1px solid rgba(255,255,255,0.03)',
+                    display: 'flex',
+                    gap: 12,
                   }}
                 >
-                  {log.log}
-                </span>
-              </div>
-            ))
-          )}
-        </div>
-      </Card>
+                  <span style={{ color: '#4284d6', flexShrink: 0, fontWeight: 700 }}>
+                    [{new Date().toLocaleTimeString()}]
+                  </span>
+                  <span
+                    style={{
+                      color: log.level === 'error' ? '#ff4d4f' : log.level === 'warning' ? '#faad14' : '#fff',
+                      wordBreak: 'break-all',
+                      fontWeight: log.level === 'error' ? 800 : 500,
+                    }}
+                  >
+                    {log.log}
+                  </span>
+                </div>
+              ))
+            )}
+          </div>
+        </Card>
+      </div>
 
       <style>{`
         @keyframes pulse {
           0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(82, 196, 26, 0.7); }
-          70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(82, 196, 26, 0); }
+          70% { transform: scale(1.1); box-shadow: 0 0 0 12px rgba(82, 196, 26, 0); }
           100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(82, 196, 26, 0); }
         }
         .premium-table .ant-table {
           background: transparent;
         }
         .premium-table .ant-table-thead > tr > th {
-          background: #f0f2f5;
-          font-weight: 700;
-          font-size: 16px;
-          color: #333;
-          border-bottom: 2px solid #ddd;
-          padding: 16px;
+          background: #f8fafc;
+          font-weight: 900;
+          font-size: 18px;
+          color: #262626;
+          border-bottom: 3px solid #eef2f6;
+          padding: 24px 16px;
         }
         .premium-table .ant-table-tbody > tr > td {
-          font-size: 15px;
-          padding: 16px;
+          font-size: 17px;
+          padding: 24px 16px;
+          border-bottom: 1px solid #f0f0f0;
         }
         .premium-table .ant-table-tbody > tr:hover > td {
-          background: #f0f7ff !important;
+          background: #f9fbff !important;
         }
         .premium-table .ant-table-row-selected > td {
-          background: #e6f4ff !important;
+          background: #f0f7ff !important;
         }
         .ant-table-selection-column {
-          width: 60px;
+          width: 80px;
         }
         .ant-checkbox-inner {
-          width: 20px;
-          height: 20px;
+          width: 24px;
+          height: 24px;
+          border-radius: 6px;
         }
         .ant-checkbox-checked .ant-checkbox-inner::after {
-          width: 6.5px;
-          height: 11px;
+          width: 8px;
+          height: 14px;
+          transform: rotate(45deg) scale(1) translate(-50%, -50%);
+          left: 22%;
+          top: 45%;
+        }
+        .ant-pagination-item, .ant-pagination-prev, .ant-pagination-next {
+          height: 48px !important;
+          min-width: 48px !important;
+          line-height: 46px !important;
+          border-radius: 12px !important;
+          font-size: 18px !important;
+        }
+        .ant-select-selector {
+          height: auto !important;
         }
       `}</style>
-    </>
+    </ConfigProvider>
   )
 }
 

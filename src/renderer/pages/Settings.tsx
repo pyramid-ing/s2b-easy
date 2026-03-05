@@ -1,5 +1,20 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { Button, Card, Divider, Form, Input, message, Space, Switch, Select, Radio, Tag, Tooltip } from 'antd'
+import {
+  Button,
+  Card,
+  Divider,
+  Form,
+  Input,
+  message,
+  Space,
+  Switch,
+  Select,
+  Radio,
+  Tag,
+  Tooltip,
+  Typography,
+  ConfigProvider,
+} from 'antd'
 import {
   FolderOutlined,
   PlusOutlined,
@@ -9,8 +24,10 @@ import {
   LoadingOutlined,
   QuestionCircleOutlined,
   SyncOutlined,
+  SettingOutlined,
 } from '@ant-design/icons'
 
+const { Title, Text } = Typography
 const { ipcRenderer } = window.require('electron')
 
 const VALID_DELIVERY_AREAS = [
@@ -142,36 +159,31 @@ const Settings: React.FC = () => {
 
   const loadSettings = async () => {
     try {
-      const settings = await ipcRenderer.invoke('get-settings')
-      if (settings) {
-        const legacyDelay = Number(settings.registrationDelay)
-        const rawMin = Number(settings.registrationDelayMin)
-        const rawMax = Number(settings.registrationDelayMax)
+      const settingsData = await ipcRenderer.invoke('get-settings')
+      if (settingsData) {
+        const legacyDelay = Number(settingsData.registrationDelay)
+        const rawMin = Number(settingsData.registrationDelayMin)
+        const rawMax = Number(settingsData.registrationDelayMax)
         const fallbackDelay = Number.isFinite(legacyDelay) ? legacyDelay : 0
         const registrationDelayMin = Number.isFinite(rawMin) ? rawMin : fallbackDelay
         const registrationDelayMax = Number.isFinite(rawMax) ? rawMax : fallbackDelay
-        const normalizedAccounts = normalizeAccounts(settings.accounts)
+        const normalizedAccounts = normalizeAccounts(settingsData.accounts)
 
         form.setFieldsValue({
-          ...settings,
+          ...settingsData,
           accounts: normalizedAccounts,
           activeAccountId:
-            normalizedAccounts.find((account: AccountFormItem) => account.id === settings.activeAccountId)?.id ||
+            normalizedAccounts.find((account: AccountFormItem) => account.id === settingsData.activeAccountId)?.id ||
             normalizedAccounts[0]?.id ||
             undefined,
           registrationDelayMin,
           registrationDelayMax,
         })
         await checkAllAccountValidity(normalizedAccounts)
-        console.log('Settings loaded successfully:', settings)
       }
     } catch (error) {
       console.error('Failed to load settings:', error)
-      message.error({
-        content: '설정을 불러오는데 실패했습니다.',
-        key: 'settings-error',
-        duration: 3,
-      })
+      message.error('설정을 불러오는데 실패했습니다.')
     }
   }
 
@@ -200,10 +212,7 @@ const Settings: React.FC = () => {
         },
       }))
     } catch (error) {
-      setAccountValidity(prev => ({
-        ...prev,
-        [accountId]: { status: 'invalid', loginId },
-      }))
+      setAccountValidity(prev => ({ ...prev, [accountId]: { status: 'invalid', loginId } }))
     }
   }
 
@@ -238,8 +247,8 @@ const Settings: React.FC = () => {
     }
     if (item.status === 'valid') {
       return (
-        <Tag icon={<CheckCircleOutlined />} color="success">
-          유효
+        <Tag icon={<CheckCircleOutlined />} color="success" style={{ fontWeight: 700 }}>
+          유효 (정상)
         </Tag>
       )
     }
@@ -258,7 +267,6 @@ const Settings: React.FC = () => {
       if (dirPath) {
         dirPath = decodeURIComponent(encodeURIComponent(dirPath))
         form.setFieldValue('fileDir', dirPath)
-        console.log('Selected file directory:', dirPath)
       }
     } catch (error) {
       console.error('Failed to select directory:', error)
@@ -283,241 +291,297 @@ const Settings: React.FC = () => {
       })
 
       form.setFieldValue('activeAccountId', activeAccountId || undefined)
-
-      message.success({
-        content: '설정이 저장되었습니다.',
-        key: 'settings-success',
-        duration: 2,
-      })
-      console.log('Settings saved successfully:', values)
+      message.success('설정이 안전하게 저장되었습니다.')
     } catch (error) {
       console.error('Failed to save settings:', error)
-      message.error({
-        content: '설정 저장에 실패했습니다.',
-        key: 'settings-error',
-        duration: 3,
-      })
+      message.error('설정 저장 중 오류가 발생했습니다.')
     } finally {
       setLoading(false)
     }
   }
 
   if (initialLoading) {
-    return <Card loading={true} />
+    return (
+      <Card bordered={false} style={{ textAlign: 'center', padding: '100px 0' }}>
+        <LoadingOutlined style={{ fontSize: 48, color: '#4284d6' }} spin />
+        <div style={{ marginTop: 24, fontSize: 18, color: '#8c8c8c' }}>설정을 불러오는 중입니다...</div>
+      </Card>
+    )
   }
 
   return (
-    <Card title="설정">
-      <Form form={form} layout="vertical" onFinish={handleSubmit} autoComplete="off" disabled={loading}>
-        <Form.Item
-          label="파일 폴더 경로"
-          name="fileDir"
-          rules={[{ required: true, message: '파일 폴더를 선택해주세요' }]}
-        >
-          <Input
-            readOnly
-            addonAfter={
-              <Button type="text" icon={<FolderOutlined />} onClick={handleSelectDirectory} disabled={loading}>
-                선택
-              </Button>
-            }
-          />
-        </Form.Item>
+    <ConfigProvider
+      theme={{
+        token: {
+          colorPrimary: '#4284d6',
+          borderRadius: 12,
+        },
+      }}
+    >
+      <div style={{ maxWidth: 1000, margin: '0 auto', padding: '24px 0' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 32 }}>
+          <SettingOutlined style={{ fontSize: 32, color: '#4284d6' }} />
+          <Title level={1} style={{ fontSize: 32, fontWeight: 900, margin: 0 }}>
+            시스템 설정
+          </Title>
+        </div>
 
-        <Divider type="horizontal" />
+        <Form form={form} layout="vertical" onFinish={handleSubmit} autoComplete="off" disabled={loading}>
+          <Card
+            bordered={false}
+            style={{ borderRadius: 20, boxShadow: '0 4px 12px rgba(0,0,0,0.05)', marginBottom: 24 }}
+            title={<span style={{ fontSize: 20, fontWeight: 800 }}>📂 기본 환경 설정</span>}
+          >
+            <Form.Item
+              label={<span style={{ fontWeight: 700, fontSize: 16 }}>파일 저장 기본 폴더 경로</span>}
+              name="fileDir"
+              rules={[{ required: true, message: '파일 폴더를 선택해주세요' }]}
+            >
+              <Input
+                size="large"
+                readOnly
+                placeholder="컴퓨터의 저장 위치를 선택하세요"
+                addonAfter={
+                  <Button
+                    type="text"
+                    icon={<FolderOutlined />}
+                    onClick={handleSelectDirectory}
+                    disabled={loading}
+                    style={{ fontWeight: 700 }}
+                  >
+                    폴더 선택
+                  </Button>
+                }
+                style={{ height: 50, borderRadius: 10 }}
+              />
+            </Form.Item>
+          </Card>
 
-        <Form.List name="accounts">
-          {(fields, { add, remove }) => (
-            <>
-              <Space style={{ width: '100%', justifyContent: 'space-between', marginBottom: 12 }}>
-                <div style={{ fontWeight: 600 }}>S2B 계정 Preset</div>
+          <Card
+            bordered={false}
+            style={{ borderRadius: 20, boxShadow: '0 4px 12px rgba(0,0,0,0.05)', marginBottom: 24 }}
+            title={
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ fontSize: 20, fontWeight: 800 }}>🏢 S2B 계정 관리</span>
                 <Space>
                   <Button
-                    size="small"
                     icon={<SyncOutlined spin={checkingAll} />}
                     onClick={() => checkAllAccountValidity((form.getFieldValue('accounts') || []) as AccountFormItem[])}
                     disabled={loading || checkingAll}
+                    style={{ fontWeight: 600 }}
                   >
-                    전체 유효성 확인
+                    모두 로그인 확인
                   </Button>
                   <Button
-                    type="dashed"
+                    type="primary"
                     icon={<PlusOutlined />}
-                    onClick={() => add(createEmptyAccount())}
+                    onClick={() => form.setFieldValue('accounts', [...(watchedAccounts || []), createEmptyAccount()])}
                     disabled={loading}
-                    size="small"
+                    style={{ fontWeight: 700 }}
                   >
-                    계정 추가
+                    새 계정 추가
                   </Button>
                 </Space>
-              </Space>
+              </div>
+            }
+          >
+            <Form.List name="accounts">
+              {(fields, { add, remove }) => (
+                <>
+                  {fields.length === 0 && (
+                    <div style={{ padding: '40px 0', textAlign: 'center', background: '#f9f9f9', borderRadius: 12 }}>
+                      <Text style={{ fontSize: 16, color: '#8c8c8c' }}>
+                        등록된 계정이 없습니다. [새 계정 추가] 버튼을 눌러주세요.
+                      </Text>
+                    </div>
+                  )}
 
-              {fields.length === 0 && (
-                <div style={{ marginBottom: 12, color: '#888' }}>
-                  계정을 추가하면 아이디/비밀번호와 배송가능 지역 preset을 계정별로 저장할 수 있습니다.
-                </div>
-              )}
+                  {fields.map((field, index) => {
+                    const account = (watchedAccounts || [])[field.name]
+                    const mode = account?.deliveryAreaPresetMode || 'nationwide'
 
-              {fields.map((field, index) => {
-                const account = (watchedAccounts || [])[field.name]
-                const mode = account?.deliveryAreaPresetMode || 'nationwide'
-
-                return (
-                  <Card
-                    key={field.key}
-                    size="small"
-                    style={{ marginBottom: 12 }}
-                    title={
-                      <Space size={8}>
-                        <span>{account?.name?.trim() || account?.loginId?.trim() || `계정 ${index + 1}`}</span>
-                        {account ? renderValidityTag(account) : null}
-                      </Space>
-                    }
-                    extra={
-                      <Space size={4}>
-                        <Button
-                          size="small"
-                          type="text"
-                          icon={<SyncOutlined />}
-                          onClick={() => {
-                            const accountValues = form.getFieldValue(['accounts', field.name]) as AccountFormItem
-                            if (accountValues) checkAccountValidity(accountValues)
-                          }}
-                          disabled={loading}
-                        >
-                          확인
-                        </Button>
-                        <Button
-                          danger
-                          type="text"
-                          icon={<DeleteOutlined />}
-                          onClick={() => {
-                            const removingId = (form.getFieldValue(['accounts', field.name, 'id']) as string) || ''
-                            remove(field.name)
-                            const currentActiveId = form.getFieldValue('activeAccountId')
-                            if (currentActiveId && currentActiveId === removingId) {
-                              const nextAccounts = (form.getFieldValue('accounts') || []) as AccountFormItem[]
-                              form.setFieldValue('activeAccountId', nextAccounts[0]?.id)
-                            }
-                          }}
-                          disabled={loading}
-                        >
-                          삭제
-                        </Button>
-                      </Space>
-                    }
-                  >
-                    <Form.Item name={[field.name, 'id']} hidden>
-                      <Input />
-                    </Form.Item>
-
-                    <Form.Item label="계정명 (선택)" name={[field.name, 'name']}>
-                      <Input placeholder="예: 서울권 계정" />
-                    </Form.Item>
-
-                    <Form.Item
-                      label="로그인 아이디"
-                      name={[field.name, 'loginId']}
-                      rules={[{ required: true, message: '아이디를 입력해주세요' }]}
-                    >
-                      <Input />
-                    </Form.Item>
-
-                    <Form.Item
-                      label="비밀번호"
-                      name={[field.name, 'loginPw']}
-                      rules={[{ required: true, message: '비밀번호를 입력해주세요' }]}
-                    >
-                      <Input.Password />
-                    </Form.Item>
-
-                    <Form.Item
-                      label="배송가능 지역 preset"
-                      name={[field.name, 'deliveryAreaPresetMode']}
-                      initialValue="nationwide"
-                    >
-                      <Radio.Group
-                        options={[
-                          { label: '전국', value: 'nationwide' },
-                          { label: '지역선택', value: 'custom' },
-                        ]}
-                        optionType="button"
-                        buttonStyle="solid"
-                      />
-                    </Form.Item>
-
-                    {mode === 'custom' && (
-                      <Form.Item
-                        label="배송가능 지역 설정"
-                        name={[field.name, 'deliveryAreas']}
-                        rules={[{ required: true, message: '배송가능 지역을 1개 이상 선택해주세요' }]}
+                    return (
+                      <Card
+                        key={field.key}
+                        size="small"
+                        type="inner"
+                        style={{ marginBottom: 20, borderRadius: 16, border: '1px solid #f0f0f0' }}
+                        title={
+                          <Space size={12}>
+                            <span style={{ fontSize: 18, fontWeight: 800, color: '#262626' }}>
+                              {account?.name?.trim() || account?.loginId?.trim() || `사업자 ${index + 1}`}
+                            </span>
+                            {account ? renderValidityTag(account) : null}
+                          </Space>
+                        }
+                        extra={
+                          <Space>
+                            <Button
+                              type="link"
+                              icon={<SyncOutlined />}
+                              onClick={() => {
+                                const accountValues = form.getFieldValue(['accounts', field.name]) as AccountFormItem
+                                if (accountValues) checkAccountValidity(accountValues)
+                              }}
+                              style={{ fontWeight: 700 }}
+                            >
+                              인증 확인
+                            </Button>
+                            <Button
+                              danger
+                              type="text"
+                              icon={<DeleteOutlined />}
+                              onClick={() => remove(field.name)}
+                              style={{ fontWeight: 700 }}
+                            >
+                              삭제
+                            </Button>
+                          </Space>
+                        }
                       >
-                        <Select
-                          mode="multiple"
-                          allowClear
-                          placeholder="배송가능 지역 선택"
-                          options={VALID_DELIVERY_AREAS.map(area => ({ label: area, value: area }))}
-                        />
-                      </Form.Item>
-                    )}
-                  </Card>
-                )
-              })}
-            </>
-          )}
-        </Form.List>
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+                          <Form.Item
+                            label={<span style={{ fontWeight: 600 }}>아이디 (학교장터)</span>}
+                            name={[field.name, 'loginId']}
+                            rules={[{ required: true }]}
+                          >
+                            <Input size="large" />
+                          </Form.Item>
+                          <Form.Item
+                            label={<span style={{ fontWeight: 600 }}>비밀번호</span>}
+                            name={[field.name, 'loginPw']}
+                            rules={[{ required: true }]}
+                          >
+                            <Input.Password size="large" />
+                          </Form.Item>
+                          <Form.Item
+                            label={<span style={{ fontWeight: 600 }}>계정 구분 명칭 (별명)</span>}
+                            name={[field.name, 'name']}
+                          >
+                            <Input size="large" placeholder="예: 메인 사업자, 강남 지점" />
+                          </Form.Item>
+                          <Form.Item
+                            label={<span style={{ fontWeight: 600 }}>배송 가능 지역 설정</span>}
+                            name={[field.name, 'deliveryAreaPresetMode']}
+                          >
+                            <Radio.Group size="large" buttonStyle="solid">
+                              <Radio.Button value="nationwide">전국 (기본)</Radio.Button>
+                              <Radio.Button value="custom">특정 지역만</Radio.Button>
+                            </Radio.Group>
+                          </Form.Item>
+                        </div>
 
-        <Form.Item
-          label="기본 사용 계정"
-          name="activeAccountId"
-          tooltip="관리/가격/소싱 등 다른 기능에서 기본으로 사용할 계정입니다."
-        >
-          <Select allowClear placeholder="기본 계정 선택" options={accountOptions} />
-        </Form.Item>
+                        {mode === 'custom' && (
+                          <Form.Item
+                            label={<span style={{ fontWeight: 600 }}>상세 지역 선택</span>}
+                            name={[field.name, 'deliveryAreas']}
+                            rules={[{ required: true }]}
+                          >
+                            <Select
+                              mode="multiple"
+                              size="large"
+                              placeholder="배송 가능 지역을 선택하세요"
+                              options={VALID_DELIVERY_AREAS.map(area => ({ label: area, value: area }))}
+                              style={{ width: '100%' }}
+                            />
+                          </Form.Item>
+                        )}
+                      </Card>
+                    )
+                  })}
+                </>
+              )}
+            </Form.List>
 
-        <Divider type="horizontal" />
+            <Divider />
 
-        <Form.Item label="상품 등록 간격 (초)" tooltip="각 상품 등록 사이의 대기 시간(최소~최대)을 설정합니다.">
-          <Space align="start">
-            <Form.Item name="registrationDelayMin" initialValue={0} noStyle>
-              <Input type="number" min={0} addonAfter="초" placeholder="최소" />
+            <Form.Item
+              label={<span style={{ fontWeight: 700, fontSize: 16 }}>기본 선택 계정</span>}
+              name="activeAccountId"
+              tooltip="앱 실행 시 자동으로 선택될 로그인 정보입니다."
+            >
+              <Select
+                size="large"
+                placeholder="처음 사용할 계정을 선택하세요"
+                options={accountOptions}
+                style={{ height: 50 }}
+              />
             </Form.Item>
-            <span>~</span>
-            <Form.Item name="registrationDelayMax" initialValue={0} noStyle>
-              <Input type="number" min={0} addonAfter="초" placeholder="최대" />
-            </Form.Item>
-          </Space>
-        </Form.Item>
+          </Card>
 
-        <Divider type="horizontal" />
+          <Card
+            bordered={false}
+            style={{ borderRadius: 20, boxShadow: '0 4px 12px rgba(0,0,0,0.05)', marginBottom: 32 }}
+            title={<span style={{ fontSize: 20, fontWeight: 800 }}>⚡ 고급 동작 설정</span>}
+          >
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 32 }}>
+              <Form.Item label={<span style={{ fontWeight: 700, fontSize: 16 }}>상품 등록 대기 간격 (초)</span>}>
+                <Space align="center">
+                  <Form.Item name="registrationDelayMin" initialValue={5} noStyle>
+                    <Input
+                      type="number"
+                      size="large"
+                      min={0}
+                      style={{ width: 100, textAlign: 'center' }}
+                      addonAfter="초"
+                    />
+                  </Form.Item>
+                  <span style={{ fontSize: 18, color: '#8c8c8c' }}>~</span>
+                  <Form.Item name="registrationDelayMax" initialValue={30} noStyle>
+                    <Input
+                      type="number"
+                      size="large"
+                      min={0}
+                      style={{ width: 100, textAlign: 'center' }}
+                      addonAfter="초"
+                    />
+                  </Form.Item>
+                  <Tooltip title="너무 빠르면 학교장터 서버에서 차단될 수 있습니다. (권장: 5~30초)">
+                    <QuestionCircleOutlined style={{ color: '#bfbfbf', marginLeft: 8 }} />
+                  </Tooltip>
+                </Space>
+              </Form.Item>
 
-        <Form.Item
-          label="이미지 최적화"
-          name="imageOptimize"
-          valuePropName="checked"
-          initialValue={false}
-          tooltip="이미지 업로드 시 최적화를 진행합니다."
-        >
-          <Switch />
-        </Form.Item>
+              <div style={{ display: 'flex', gap: 40 }}>
+                <Form.Item
+                  label={<span style={{ fontWeight: 700, fontSize: 16 }}>이미지 용량 최적화</span>}
+                  name="imageOptimize"
+                  valuePropName="checked"
+                >
+                  <Switch />
+                </Form.Item>
 
-        <Form.Item
-          label="브라우저 숨김"
-          name="headless"
-          valuePropName="checked"
-          initialValue={false}
-          tooltip="브라우저 숨김 여부를 선택합니다."
-        >
-          <Switch />
-        </Form.Item>
+                <Form.Item
+                  label={<span style={{ fontWeight: 700, fontSize: 16 }}>수집 창 숨기기(빠름)</span>}
+                  name="headless"
+                  valuePropName="checked"
+                >
+                  <Switch />
+                </Form.Item>
+              </div>
+            </div>
+          </Card>
 
-        <Form.Item>
-          <Button type="primary" htmlType="submit" loading={loading}>
-            저장
+          <Button
+            type="primary"
+            htmlType="submit"
+            loading={loading}
+            size="large"
+            style={{
+              width: '100%',
+              height: 70,
+              borderRadius: 16,
+              fontSize: 22,
+              fontWeight: 900,
+              boxShadow: '0 8px 20px rgba(66, 132, 214, 0.3)',
+              marginBottom: 50,
+            }}
+          >
+            모든 설정값 저장하기
           </Button>
-        </Form.Item>
-      </Form>
-    </Card>
+        </Form>
+      </div>
+    </ConfigProvider>
   )
 }
 
