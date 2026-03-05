@@ -40,6 +40,8 @@ interface EditProductModalProps {
 const TAXABLE_OPTIONS = [
   { label: '과세(세금계산서)', value: '과세(세금계산서)' },
   { label: '면세', value: '면세' },
+  { label: '비과세(계산서)', value: '비과세(계산서)' },
+  { label: '비과세(영수증)', value: '비과세(영수증)' },
 ]
 
 const SALE_TYPE_OPTIONS = [
@@ -629,7 +631,7 @@ const EditProductModal: React.FC<EditProductModalProps> = ({ visible, product, o
         title={labelWithTooltip(
           label,
           tooltip ||
-            `${label} 인증 여부를 선택하세요. 인증번호가 있으면 '인증번호', 성적서 파일이 있으면 '인증파일', 해당 없으면 '없음'을 선택하세요.`,
+          `${label} 인증 여부를 선택하세요. 인증번호가 있으면 '인증번호', 성적서 파일이 있으면 '인증파일', 해당 없으면 '없음'을 선택하세요.`,
         )}
         style={{ marginBottom: 16 }}
       >
@@ -775,7 +777,7 @@ const EditProductModal: React.FC<EditProductModalProps> = ({ visible, product, o
                   '모델명',
                   '제조사에서 부여하고 제품에 표기된 모델명을 입력하세요. 없으면 비워두세요. 40자 이내.',
                 )}
-                rules={[{ required: true }, { max: 40, message: '모델명은 40자 이내로 입력하세요.' }]}
+                rules={[{ max: 40, message: '모델명은 40자 이내로 입력하세요.' }]}
               >
                 <Input placeholder="예: ABC-1234" maxLength={40} showCount />
               </Form.Item>

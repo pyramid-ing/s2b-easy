@@ -228,13 +228,13 @@ export class S2BSourcing extends S2BBase {
           ? this._determineKcFromS2BFeatures(crawlData.특성)
           : useAI === false
             ? {
-                kids: { type: 'N' as const, certNum: '' },
-                elec: { type: 'N' as const, certNum: '' },
-                daily: { type: 'N' as const, certNum: '' },
-                broadcasting: { type: 'N' as const, certNum: '' },
-                issue: false,
-                issuesText: '',
-              }
+              kids: { type: 'N' as const, certNum: '' },
+              elec: { type: 'N' as const, certNum: '' },
+              daily: { type: 'N' as const, certNum: '' },
+              broadcasting: { type: 'N' as const, certNum: '' },
+              issue: false,
+              issuesText: '',
+            }
             : await this._determineKcFromAI(aiRefined)
 
       let categoryMapped: any = {}
@@ -261,9 +261,9 @@ export class S2BSourcing extends S2BBase {
         categoryMapped,
         this.configSet?.config
           ? {
-              ...this.configSet.config,
-              optionHandling: optionHandling || this.configSet.config.optionHandling || 'split',
-            }
+            ...this.configSet.config,
+            optionHandling: optionHandling || this.configSet.config.optionHandling || 'split',
+          }
           : undefined,
         kcResolved,
       )
@@ -394,8 +394,8 @@ export class S2BSourcing extends S2BBase {
 
     const featurePairs: { label: string; value: string }[] = Array.isArray(data.특성)
       ? data.특성
-          .map(v => ({ label: (v?.label ?? '').toString().trim(), value: (v?.value ?? '').toString().trim() }))
-          .filter(v => v.label || v.value)
+        .map(v => ({ label: (v?.label ?? '').toString().trim(), value: (v?.value ?? '').toString().trim() }))
+        .filter(v => v.label || v.value)
       : []
 
     const pickByLabel = (labels: string[]): string | undefined => {
@@ -417,7 +417,7 @@ export class S2BSourcing extends S2BBase {
           .map(v => v.trim())
           .filter(Boolean)[0]
       })() ||
-      '상세설명참고'
+      ''
 
     // 규격
     const spec =
@@ -614,8 +614,8 @@ export class S2BSourcing extends S2BBase {
 
     const featurePairs: { label: string; value: string }[] = Array.isArray(data.특성)
       ? data.특성
-          .map(v => ({ label: (v?.label ?? '').toString().trim(), value: (v?.value ?? '').toString().trim() }))
-          .filter(v => v.label || v.value)
+        .map(v => ({ label: (v?.label ?? '').toString().trim(), value: (v?.value ?? '').toString().trim() }))
+        .filter(v => v.label || v.value)
       : []
 
     const pickByLabel = (label: string): string | undefined => {
@@ -634,7 +634,7 @@ export class S2BSourcing extends S2BBase {
           .map(v => v.trim())
           .filter(Boolean)[0]
       })() ||
-      '상세설명참고'
+      ''
 
     const spec =
       pickByLabel('규격') ||
@@ -939,6 +939,8 @@ export class S2BSourcing extends S2BBase {
     const normalizeTaxType = (raw: string): TaxType => {
       const t = (raw || '').replace(/\s+/g, '').trim()
       // 학교장터 상세: "과세(세금계산서)" 그대로 오거나, "면세"로 오는 케이스를 처리
+      if (t.includes('비과세') && t.includes('계산서')) return '비과세(계산서)'
+      if (t.includes('비과세') && t.includes('영수증')) return '비과세(영수증)'
       if (t.includes('면세')) return '면세'
       return '과세(세금계산서)'
     }
@@ -1065,7 +1067,7 @@ export class S2BSourcing extends S2BBase {
       등록구분: '물품',
       물품명: aiRefined.물품명 || rawData.name || '',
       규격: buildFeatureSpec(''),
-      모델명: aiRefined.모델명 || '상세설명참고',
+      모델명: aiRefined.모델명 || '',
       제조사: rawData.manufacturer || '상세설명참고',
       '소재/재질': aiRefined['소재/재질'] || '상세설명참고',
       판매단위: '개',

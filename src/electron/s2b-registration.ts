@@ -57,7 +57,7 @@ export class S2BRegistration extends S2BBase {
           const closeButton = document.querySelector('span.btn_popclose a') as HTMLElement
           if (closeButton) closeButton.click()
         })
-      } catch {}
+      } catch { }
 
       await this._setBasicInfo(data)
       await this._uploadAllImages(data)
@@ -687,7 +687,7 @@ export class S2BRegistration extends S2BBase {
             checkboxes.forEach(checkbox => {
               const label = (checkbox.nextSibling as any)?.textContent?.trim()
               if (label === areaName) {
-                ;(checkbox as HTMLInputElement).checked = true
+                ; (checkbox as HTMLInputElement).checked = true
               }
             })
           }, area)

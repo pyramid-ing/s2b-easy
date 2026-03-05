@@ -18,7 +18,7 @@ export type DeliveryLimitType = '3일' | '5일' | '7일' | '15일' | '30일' | '
 export type OriginType = '국내' | '국외' | ''
 
 // 과세 여부 타입
-export type TaxType = '과세(세금계산서)' | '면세'
+export type TaxType = '과세(세금계산서)' | '면세' | '비과세(계산서)' | '비과세(영수증)'
 
 // 배송 방법 타입
 export type DeliveryMethodType = '택배' | '직배송' | '우편 또는 등기'

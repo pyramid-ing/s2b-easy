@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Alert, Button, Card, Space, Table, Select, Tag, Popconfirm, Typography, ConfigProvider } from 'antd'
 import {
+  PlusOutlined,
   StopOutlined,
   EditOutlined,
   DeleteOutlined,
@@ -17,6 +18,7 @@ import type { ColumnsType } from 'antd/es/table'
 import { useLog } from '../hooks/useLog'
 import { useRegister } from '../hooks/useRegister'
 import { Product } from '../stores/registerStore'
+import { createDefaultProduct } from '../../electron/types/product'
 import EditProductModal from '../components/EditProductModal'
 
 const { Title, Text, Link } = Typography
@@ -39,6 +41,7 @@ const Register: React.FC = () => {
     syncAccountPresets,
     removeProducts,
     updateProduct,
+    addProducts,
     downloadExcelData,
     uploadExcelModifyData,
     downloadSampleExcel,
@@ -53,7 +56,7 @@ const Register: React.FC = () => {
   const [editingProduct, setEditingProduct] = useState<Product | null>(null)
 
   useEffect(() => {
-    ;(async () => {
+    ; (async () => {
       await loadProducts()
       const synced = await syncAccountPresets()
       const targetAccount = synced.accounts.find((account: any) => account.id === synced.selectedAccountId)
@@ -69,6 +72,27 @@ const Register: React.FC = () => {
       terminalRef.current.scrollTop = terminalRef.current.scrollHeight
     }
   }, [logs])
+
+  const handleDirectRegister = () => {
+    const newProduct = createDefaultProduct()
+    setEditingProduct(newProduct)
+    setIsEditModalVisible(true)
+  }
+
+  const handleSaveProduct = async (id: string, updatedData: Partial<Product>) => {
+    const exists = products.find(p => p.id === id)
+    if (exists) {
+      await updateProduct(id, updatedData)
+    } else {
+      // 신규 등록 시에는 전체 객체를 합쳐서 전달
+      const p = editingProduct ? { ...editingProduct, ...updatedData } : null
+      if (p) {
+        await addProducts([p as Product])
+      }
+    }
+    setIsEditModalVisible(false)
+    setEditingProduct(null)
+  }
 
   const columns: ColumnsType<Product> = [
     {
@@ -545,12 +569,29 @@ const Register: React.FC = () => {
           <div
             style={{
               display: 'flex',
-              justifyContent: 'flex-end',
+              justifyContent: 'space-between',
               alignItems: 'center',
               marginBottom: 20,
               padding: '0 8px',
             }}
           >
+            <Button
+              size="large"
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={handleDirectRegister}
+              style={{
+                fontWeight: 800,
+                fontSize: 18,
+                height: 54,
+                padding: '0 32px',
+                borderRadius: 12,
+                backgroundColor: '#4284d6',
+                boxShadow: '0 4px 12px rgba(66, 132, 214, 0.15)',
+              }}
+            >
+              새 상품 직접 등록
+            </Button>
             <Popconfirm
               title={<span style={{ fontSize: '18px', fontWeight: 800 }}>선택 상품 삭제</span>}
               description={
@@ -611,7 +652,7 @@ const Register: React.FC = () => {
         <EditProductModal
           visible={isEditModalVisible}
           product={editingProduct}
-          onSave={(id, updatedData) => updateProduct(id, updatedData)}
+          onSave={handleSaveProduct}
           onCancel={() => {
             setIsEditModalVisible(false)
             setEditingProduct(null)

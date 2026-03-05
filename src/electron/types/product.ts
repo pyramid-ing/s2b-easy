@@ -455,8 +455,8 @@ export function sourcingItemToProduct(item: SourcingItemPayload): Product {
 
     name: excel['물품명'] || item.name || '',
     spec: excel['규격'] || info.spec || '',
-    modelName: excel['모델명'] || info.modelName || '상세설명참고',
-    manufacturer: excel['제조사'] || info.brand || item.vendor || '상세설명참고',
+    modelName: excel['모델명'] || info.modelName || '',
+    manufacturer: excel['제조사'] || info.brand || item.vendor || '',
     material: excel['소재/재질'] || info.material || '상세설명참고',
     salesUnit: excel['판매단위'] || info.salesUnit || '개',
     stockQuantity: 9999,
